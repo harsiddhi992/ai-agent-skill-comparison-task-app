@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TASKS — With Skill</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:            #0a0a12;
+    --surface:       #11111e;
+    --surface2:      #181828;
+    --border:        #252540;
+    --border-bright: #353560;
+    --purple:        #7c3aed;
+    --purple-bright: #a855f7;
+    --purple-glow:   rgba(168,85,247,0.3);
+    --cyan:          #06b6d4;
+    --cyan-bright:   #22d3ee;
+    --cyan-glow:     rgba(6,182,212,0.25);
+    --red:           #ef4444;
+    --red-bright:    #f87171;
+    --red-glow:      rgba(239,68,68,0.28);
+    --text:          #e2e8f0;
+    --text-mid:      #94a3b8;
+    --text-dim:      #475569;
+    --text-done:     #334155;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Ambient glows */
+  .glow-tl {
+    position: fixed; top: -250px; left: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(124,58,237,0.13) 0%, transparent 65%);
+    pointer-events: none; z-index: 0;
+  }
+  .glow-br {
+    position: fixed; bottom: -200px; right: -180px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(6,182,212,0.10) 0%, transparent 65%);
+    pointer-events: none; z-index: 0;
+  }
+  .glow-mid {
+    position: fixed; top: 40%; left: 60%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(239,68,68,0.05) 0%, transparent 65%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .layout {
+    position: relative; z-index: 1;
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 52px 32px 100px;
+  }
+
+  /* ── HEADER ── */
+  header { margin-bottom: 44px; }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(52px, 10vw, 84px);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    background: linear-gradient(120deg, var(--purple-bright) 0%, var(--cyan) 55%, var(--red-bright) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 32px rgba(168,85,247,0.25));
+  }
+
+  .badge {
+    margin-top: 10px;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    border: 1px solid var(--border-bright);
+    padding: 5px 12px;
+    border-radius: 100px;
+    background: var(--surface);
+  }
+
+  .header-line {
+    margin-top: 18px;
+    height: 1px;
+    background: linear-gradient(90deg,
+      var(--purple) 0%,
+      var(--cyan) 45%,
+      var(--red) 75%,
+      transparent 100%);
+    opacity: 0.5;
+  }
+
+  /* ── INPUT ── */
+  .add-zone {
+    display: flex;
+    margin-bottom: 36px;
+    position: relative;
+    border: 1px solid var(--border-bright);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .add-zone:focus-within {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 3px rgba(124,58,237,0.15), 0 0 24px rgba(124,58,237,0.12);
+  }
+
+  .add-zone input {
+    flex: 1;
+    padding: 15px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    background: var(--surface);
+    border: none;
+    outline: none;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+
+  .add-zone input::placeholder { color: var(--text-dim); }
+
+  .add-zone button {
+    padding: 15px 30px;
+    background: linear-gradient(135deg, var(--purple) 0%, var(--purple-bright) 100%);
+    color: #fff;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .add-zone button:hover {
+    background: linear-gradient(135deg, var(--cyan) 0%, var(--cyan-bright) 100%);
+    box-shadow: 0 0 24px var(--cyan-glow);
+  }
+
+  /* ── STATS ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 18px 16px 14px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .stat::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .stat.s-total::after  { background: linear-gradient(90deg, var(--purple), var(--purple-bright)); }
+  .stat.s-open::after   { background: linear-gradient(90deg, var(--cyan), var(--cyan-bright)); }
+  .stat.s-done::after   { background: linear-gradient(90deg, var(--red), var(--red-bright)); }
+
+  .stat:hover { border-color: var(--border-bright); }
+  .stat.s-total:hover { box-shadow: 0 4px 24px rgba(124,58,237,0.12); }
+  .stat.s-open:hover  { box-shadow: 0 4px 24px rgba(6,182,212,0.10); }
+  .stat.s-done:hover  { box-shadow: 0 4px 24px rgba(239,68,68,0.10); }
+
+  .stat-lbl {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .stat-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 36px;
+    line-height: 1;
+    transition: all 0.3s;
+  }
+
+  .stat.s-total .stat-val { color: var(--purple-bright); text-shadow: 0 0 20px var(--purple-glow); }
+  .stat.s-open  .stat-val { color: var(--cyan-bright);   text-shadow: 0 0 20px var(--cyan-glow); }
+  .stat.s-done  .stat-val { color: var(--red-bright);    text-shadow: 0 0 20px var(--red-glow); }
+
+  /* ── TASK LIST ── */
+  #task-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: slideIn 0.25s ease forwards;
+    position: relative;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .task-item:hover {
+    background: var(--surface2);
+    border-color: rgba(6,182,212,0.35);
+    border-left-color: var(--cyan);
+    transform: translateX(4px);
+    box-shadow: 0 2px 20px rgba(6,182,212,0.07);
+  }
+
+  .task-item.done {
+    opacity: 0.45;
+    border-left-color: var(--red);
+  }
+
+  .task-item.done .task-text {
+    text-decoration: line-through;
+    color: var(--text-done);
+  }
+
+  /* Checkbox */
+  .chk {
+    width: 19px; height: 19px;
+    border: 1.5px solid var(--border-bright);
+    border-radius: 3px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .task-item:hover .chk {
+    border-color: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan-glow);
+  }
+
+  .task-item.done .chk {
+    background: var(--red);
+    border-color: var(--red);
+    box-shadow: 0 0 12px var(--red-glow);
+  }
+
+  .chk svg { display: none; }
+  .task-item.done .chk svg { display: block; }
+
+  .task-num {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    min-width: 24px;
+  }
+
+  .task-text {
+    flex: 1;
+    font-size: 13px;
+    letter-spacing: 0.015em;
+    line-height: 1.5;
+  }
+
+  /* priority dot */
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--purple-bright);
+    opacity: 0;
+    transition: opacity 0.15s;
+    box-shadow: 0 0 6px var(--purple-glow);
+    flex-shrink: 0;
+  }
+  .task-item:hover .dot { opacity: 1; }
+  .task-item.done .dot  { background: var(--red); box-shadow: 0 0 6px var(--red-glow); opacity: 1; }
+
+  .del-btn {
+    opacity: 0;
+    background: none;
+    border: 1px solid transparent;
+    color: var(--red-bright);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .task-item:hover .del-btn {
+    opacity: 1;
+    border-color: rgba(239,68,68,0.3);
+  }
+
+  .del-btn:hover {
+    background: rgba(239,68,68,0.1);
+    box-shadow: 0 0 10px var(--red-glow);
+  }
+
+  /* ── EMPTY ── */
+  .empty-state {
+    padding: 72px 0;
+    text-align: center;
+    border: 1px dashed var(--border-bright);
+  }
+
+  .empty-big {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 64px;
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, var(--purple-bright), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .empty-sub {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+
+  #pct { color: var(--cyan-bright); font-weight: 700; }
+
+  .progress-track {
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: visible;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), var(--cyan-bright));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    box-shadow: 0 0 12px var(--cyan-glow);
+  }
+
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    right: -3px; top: -3px;
+    width: 9px; height: 9px;
+    background: var(--cyan-bright);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--cyan), 0 0 20px var(--cyan-glow);
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-tl"></div>
+<div class="glow-br"></div>
+<div class="glow-mid"></div>
+
+<div class="layout">
+
+  <header>
+    <div class="header-top">
+      <div class="logo">TASKS.</div>
+      <div class="badge">v2.0 · with skill</div>
+    </div>
+    <div class="header-line"></div>
+  </header>
+
+  <div class="add-zone">
+    <input type="text" id="task-input" placeholder="what needs to be done_" maxlength="120">
+    <button onclick="addTask()">ADD</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat s-total">
+      <div class="stat-lbl">Total</div>
+      <div class="stat-val" id="total-count">0</div>
+    </div>
+    <div class="stat s-open">
+      <div class="stat-lbl">Open</div>
+      <div class="stat-val" id="open-count">0</div>
+    </div>
+    <div class="stat s-done">
+      <div class="stat-lbl">Done</div>
+      <div class="stat-val" id="done-count">0</div>
+    </div>
+  </div>
+
+  <ul id="task-list"></ul>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span>Progress</span>
+      <span id="pct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let tasks = [
+    { id: 1, text: 'Design the landing page layout', done: false },
+    { id: 2, text: 'Set up Next.js project structure', done: true },
+    { id: 3, text: 'Write API integration tests', done: false },
+  ];
+  let nextId = 4;
+
+  const input = document.getElementById('task-input');
+  input.addEventListener('keydown', e => e.key === 'Enter' && addTask());
+
+  function addTask() {
+    const t = input.value.trim();
+    if (!t) return;
+    tasks.unshift({ id: nextId++, text: t, done: false });
+    input.value = '';
+    render();
+  }
+
+  function toggle(id) {
+    tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+    render();
+  }
+
+  function remove(id, e) {
+    e.stopPropagation();
+    tasks = tasks.filter(t => t.id !== id);
+    render();
+  }
+
+  function render() {
+    const list  = document.getElementById('task-list');
+    const total = tasks.length;
+    const done  = tasks.filter(t => t.done).length;
+    const pct   = total ? Math.round((done / total) * 100) : 0;
+
+    document.getElementById('total-count').textContent = total;
+    document.getElementById('open-count').textContent  = total - done;
+    document.getElementById('done-count').textContent  = done;
+    document.getElementById('pct').textContent         = pct + '%';
+    document.getElementById('progress-fill').style.width = pct + '%';
+
+    if (!tasks.length) {
+      list.innerHTML = `<div class="empty-state">
+        <span class="empty-big">VOID</span>
+        <span class="empty-sub">No tasks yet — add one above</span>
+      </div>`;
+      return;
+    }
+
+    list.innerHTML = tasks.map((t, i) => `
+      <li class="task-item ${t.done ? 'done' : ''}" onclick="toggle(${t.id})">
+        <span class="task-num">${String(i+1).padStart(2,'0')}</span>
+        <span class="chk">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+            <polyline points="1.5,5.5 4.5,8.5 9.5,2.5"
+              stroke="white" stroke-width="1.8"
+              stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="task-text">${t.text}</span>
+        <span class="dot"></span>
+        <button class="del-btn" onclick="remove(${t.id},event)">del</button>
+      </li>
+    `).join('');
+  }
+
+  render();
+</script>
+</body>
+</html>
