@@ -1,128 +1,82 @@
-// app/page.tsx
-// Landing page for the Claude Skills Client Demo
-
 'use client'
 import Link from 'next/link'
 
 export default function Home() {
   return (
     <main style={{
-      fontFamily: "'DM Mono', 'Courier New', monospace",
-      background: '#f5f0e8',
+      fontFamily: "'Space Mono', 'Courier New', monospace",
+      background: '#0a0a12',
       minHeight: '100vh',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center',
       padding: '40px',
+      position: 'relative',
+      overflow: 'hidden',
     }}>
-      {/* Badge */}
-      <div style={{
-        fontSize: '10px',
-        letterSpacing: '0.15em',
-        textTransform: 'uppercase',
-        color: '#b8b0a0',
-        marginBottom: '12px',
-      }}>
-        Claude · Skills Demo
-      </div>
+      {/* Ambient glows */}
+      <div style={{ position:'fixed',top:'-250px',left:'-200px',width:'600px',height:'600px',background:'radial-gradient(circle,rgba(124,58,237,.12) 0%,transparent 65%)',pointerEvents:'none' }} />
+      <div style={{ position:'fixed',bottom:'-180px',right:'-180px',width:'500px',height:'500px',background:'radial-gradient(circle,rgba(6,182,212,.09) 0%,transparent 65%)',pointerEvents:'none' }} />
 
-      {/* Title */}
-      <h1 style={{
-        fontFamily: "'Bebas Neue', Impact, sans-serif",
-        fontSize: 'clamp(52px, 10vw, 96px)',
-        letterSpacing: '0.02em',
-        color: '#0a0a0a',
-        marginBottom: '0',
-        lineHeight: 1,
-        textAlign: 'center',
-      }}>
-        SKILL<span style={{ color: '#ff3c00' }}>S.</span>
-      </h1>
+      <div style={{ position:'relative',zIndex:1,textAlign:'center',maxWidth:'600px' }}>
+        {/* Eyebrow */}
+        <p style={{ fontSize:'10px',letterSpacing:'.18em',textTransform:'uppercase',color:'#475569',marginBottom:'12px' }}>
+          Claude · Skills Demo
+        </p>
 
-      {/* Subtitle */}
-      <p style={{
-        fontSize: '14px',
-        color: '#888',
-        marginTop: '12px',
-        marginBottom: '48px',
-        textAlign: 'center',
-        maxWidth: '420px',
-        lineHeight: 1.6,
-      }}>
-        Same prompt. Two outputs. See exactly what changes when Claude reads a skill
-        before generating your UI.
-      </p>
+        {/* Logo */}
+        <h1 style={{
+          fontFamily:"'Syne',Impact,sans-serif",
+          fontWeight:800,
+          fontSize:'clamp(52px,12vw,96px)',
+          letterSpacing:'-0.03em',
+          lineHeight:1,
+          background:'linear-gradient(120deg,#a855f7 0%,#06b6d4 55%,#f59e0b 100%)',
+          WebkitBackgroundClip:'text',
+          WebkitTextFillColor:'transparent',
+          backgroundClip:'text',
+          margin:'0 0 16px',
+        }}>
+          SKILLS.
+        </h1>
 
-      {/* CTA Buttons */}
-      <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center', marginBottom: '24px' }}>
-        <Link href="/with-skill">
-          <button style={{
-            padding: '16px 36px',
-            background: '#0a0a0a',
-            color: '#f5f0e8',
-            border: '2px solid #0a0a0a',
-            fontSize: '13px',
-            fontFamily: 'inherit',
-            letterSpacing: '0.1em',
-            textTransform: 'uppercase',
-            cursor: 'pointer',
-            transition: 'all 0.15s',
-          }}
-          onMouseEnter={e => { (e.target as HTMLElement).style.background = '#ff3c00'; (e.target as HTMLElement).style.borderColor = '#ff3c00'; }}
-          onMouseLeave={e => { (e.target as HTMLElement).style.background = '#0a0a0a'; (e.target as HTMLElement).style.borderColor = '#0a0a0a'; }}
-          >
-            ✅ With Skill
-          </button>
-        </Link>
+        <p style={{ fontSize:'14px',color:'#64748b',marginBottom:'40px',lineHeight:1.6 }}>
+          Same prompt. Three views. See exactly what changes when Claude reads a skill.
+        </p>
 
-        <Link href="/without-skill">
-          <button style={{
-            padding: '16px 36px',
-            background: '#6366f1',
-            color: 'white',
-            border: '2px solid #6366f1',
-            borderRadius: '8px',
-            fontSize: '13px',
-            fontFamily: 'inherit',
-            letterSpacing: '0.05em',
-            cursor: 'pointer',
-          }}>
-            ❌ Without Skill
-          </button>
-        </Link>
-
-        <Link href="/compare">
-          <button style={{
-            padding: '16px 36px',
-            background: 'transparent',
-            color: '#0a0a0a',
-            border: '2px solid #0a0a0a',
-            fontSize: '13px',
-            fontFamily: 'inherit',
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            cursor: 'pointer',
-          }}>
-            ⚡ Side by Side
-          </button>
-        </Link>
-      </div>
-
-      {/* Prompt used */}
-      <div style={{
-        background: 'white',
-        border: '2px solid #0a0a0a',
-        padding: '16px 24px',
-        maxWidth: '500px',
-        textAlign: 'center',
-        marginTop: '8px',
-      }}>
-        <div style={{ fontSize: '10px', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#aaa', marginBottom: '6px' }}>
-          Prompt used for both versions
+        {/* Buttons */}
+        <div style={{ display:'flex',gap:'10px',flexWrap:'wrap',justifyContent:'center',marginBottom:'24px' }}>
+          <Link href="/with-skill">
+            <button style={{ padding:'14px 28px',background:'#11111e',color:'#f5f0e8',border:'1px solid #353560',fontSize:'12px',fontFamily:'inherit',letterSpacing:'.1em',textTransform:'uppercase',cursor:'pointer' }}>
+              ✅ With Skill
+            </button>
+          </Link>
+          <Link href="/without-skill">
+            <button style={{ padding:'14px 28px',background:'#6366f1',color:'white',border:'1px solid #6366f1',borderRadius:'6px',fontSize:'12px',fontFamily:'inherit',letterSpacing:'.06em',cursor:'pointer' }}>
+              ❌ Without Skill
+            </button>
+          </Link>
+          <Link href="/compare">
+            <button style={{ padding:'14px 28px',background:'transparent',color:'#e2e8f0',border:'1px solid #252540',fontSize:'12px',fontFamily:'inherit',letterSpacing:'.08em',textTransform:'uppercase',cursor:'pointer' }}>
+              ⚡ Side by Side
+            </button>
+          </Link>
+          <Link href="/tokens">
+            <button style={{ padding:'14px 28px',background:'rgba(245,158,11,.08)',color:'#f59e0b',border:'1px solid rgba(245,158,11,.3)',fontSize:'12px',fontFamily:'inherit',letterSpacing:'.08em',textTransform:'uppercase',cursor:'pointer' }}>
+              ◈ Token Usage
+            </button>
+          </Link>
         </div>
-        <div style={{ fontSize: '13px', color: '#333', fontStyle: 'italic' }}>
-          "Build a Next.js Task Manager UI with add, complete, and delete functionality."
+
+        {/* Prompt box */}
+        <div style={{ background:'#11111e',border:'1px solid #252540',padding:'16px 24px',maxWidth:'500px',margin:'0 auto',textAlign:'left' }}>
+          <div style={{ fontSize:'9px',letterSpacing:'.14em',textTransform:'uppercase',color:'#475569',marginBottom:'6px' }}>
+            Prompt used for both versions
+          </div>
+          <div style={{ fontSize:'12px',color:'#64748b',fontStyle:'italic',lineHeight:1.5 }}>
+            "Build a Task Manager UI with add, complete, and delete functionality."
+          </div>
         </div>
       </div>
     </main>

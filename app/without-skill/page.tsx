@@ -1,11 +1,11 @@
 // app/without-skill/page.tsx
-'use client'
 import Link from 'next/link'
+import WithoutSkillTaskManager from '../components/WithoutSkillTaskManager'
 
 export default function WithoutSkillPage() {
   return (
     <div style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
-      {/* Top banner */}
+      {/* Banner */}
       <div style={{
         background: '#6366f1',
         color: 'white',
@@ -17,6 +17,7 @@ export default function WithoutSkillPage() {
         justifyContent: 'space-between',
         alignItems: 'center',
         flexShrink: 0,
+        zIndex: 50,
       }}>
         <span>
           <span style={{ marginRight: '8px' }}>❌</span>
@@ -31,12 +32,9 @@ export default function WithoutSkillPage() {
           </Link>
         </div>
       </div>
-      {/* Content */}
-      <iframe
-        src="/without-skill.html"
-        style={{ flex: 1, border: 'none', width: '100%' }}
-        title="Without Skill Output"
-      />
+      <div style={{ flex: 1, overflow: 'auto' }}>
+        <WithoutSkillTaskManager />
+      </div>
     </div>
   )
 }

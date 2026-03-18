@@ -1,6 +1,8 @@
 // app/compare/page.tsx
 'use client'
 import Link from 'next/link'
+import WithSkillTaskManager from '../components/WithSkillTaskManager'
+import WithoutSkillTaskManager from '../components/WithoutSkillTaskManager'
 
 export default function ComparePage() {
   return (
@@ -16,15 +18,21 @@ export default function ComparePage() {
         justifyContent: 'space-between',
         alignItems: 'center',
         flexShrink: 0,
+        zIndex: 50,
       }}>
-        <span style={{ color: '#888' }}>⚡  SIDE-BY-SIDE COMPARISON — same prompt, different skill usage</span>
-        <Link href="/" style={{ color: '#ff3c00', textDecoration: 'none', textTransform: 'uppercase' }}>← Back</Link>
+        <span style={{ color: '#64748b' }}>
+          ⚡  SIDE-BY-SIDE — same prompt, different skill usage
+        </span>
+        <Link href="/" style={{ color: '#a855f7', textDecoration: 'none', textTransform: 'uppercase', fontSize: '10px' }}>
+          ← Back
+        </Link>
       </div>
 
       {/* Split view */}
-      <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px', background: '#333' }}>
-        {/* With Skill */}
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
+      <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px', background: '#333', overflow: 'hidden' }}>
+
+        {/* Left — With Skill */}
+        <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           <div style={{
             background: '#0a0a0a',
             color: '#f5f0e8',
@@ -35,19 +43,18 @@ export default function ComparePage() {
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
+            flexShrink: 0,
           }}>
-            <span style={{ color: '#ff3c00' }}>●</span>
+            <span style={{ color: '#a855f7' }}>●</span>
             WITH SKILL — frontend-design/SKILL.md
           </div>
-          <iframe
-            src="/with-skill.html"
-            style={{ flex: 1, border: 'none', width: '100%' }}
-            title="With Skill"
-          />
+          <div style={{ flex: 1, overflow: 'auto' }}>
+            <WithSkillTaskManager />
+          </div>
         </div>
 
-        {/* Without Skill */}
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
+        {/* Right — Without Skill */}
+        <div style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           <div style={{
             background: '#6366f1',
             color: 'white',
@@ -58,16 +65,16 @@ export default function ComparePage() {
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
+            flexShrink: 0,
           }}>
             <span>●</span>
             WITHOUT SKILL — Claude default
           </div>
-          <iframe
-            src="/without-skill.html"
-            style={{ flex: 1, border: 'none', width: '100%' }}
-            title="Without Skill"
-          />
+          <div style={{ flex: 1, overflow: 'auto' }}>
+            <WithoutSkillTaskManager />
+          </div>
         </div>
+
       </div>
     </div>
   )
